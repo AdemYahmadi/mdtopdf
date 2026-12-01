@@ -9,8 +9,8 @@ const { execFile } = require("child_process");
 const {
   renderMarkdownToHtml,
   renderPreviewHtml,
-  THEMES,
-  DEFAULT_THEME,
+  parseRequestOptions,
+  cacheKeyInput,
 } = require("./mdtohtml");
 
 const app = express();
@@ -65,35 +65,10 @@ app.use(express.text({ type: "text/markdown", limit: "5mb" }));
 
 app.use(express.static(path.join(__dirname, "public")));
 
-function getMarkdown(req) {
-  if (typeof req.body === "string") return req.body;
-  if (req.body && typeof req.body.markdown === "string")
-    return req.body.markdown;
-  return "";
-}
-
-function getFontSize(req) {
-  const n = req.body && Number(req.body.fontSize);
-  if (!n || Number.isNaN(n)) return undefined;
-  return Math.min(28, Math.max(8, Math.round(n)));
-}
-
-function getTheme(req) {
-  const t = req.body && req.body.theme;
-  return t && Object.prototype.hasOwnProperty.call(THEMES, t)
-    ? t
-    : DEFAULT_THEME;
-}
-
 app.post("/api/preview", (req, res) => {
   try {
-    const md = getMarkdown(req);
-    res.type("html").send(
-      renderPreviewHtml(md, {
-        fontSize: getFontSize(req),
-        theme: getTheme(req),
-      }),
-    );
+    const { markdown, fontSize, theme } = parseRequestOptions(req.body);
+    res.type("html").send(renderPreviewHtml(markdown, { fontSize, theme }));
   } catch (err) {
     res
       .status(500)
@@ -133,11 +108,8 @@ function printToPdf(htmlPath, pdfPath, needsWait) {
 
 const pdfCache = new Map();
 const CACHE_MAX = 24;
-function cacheKey(md, fontSize, theme) {
-  return crypto
-    .createHash("sha1")
-    .update((fontSize || "") + "\n" + (theme || "") + "\n" + md)
-    .digest("hex");
+function cacheKey(opts) {
+  return crypto.createHash("sha1").update(cacheKeyInput(opts)).digest("hex");
 }
 function cacheGet(key) {
   const v = pdfCache.get(key);
@@ -154,7 +126,8 @@ function cacheSet(key, buf) {
 }
 
 app.post("/api/convert", async (req, res) => {
-  const md = getMarkdown(req);
+  const opts = parseRequestOptions(req.body);
+  const { markdown: md, fontSize, theme } = opts;
   if (!md.trim()) {
     return res.status(400).type("text").send("No markdown provided.");
   }
@@ -168,9 +141,7 @@ app.post("/api/convert", async (req, res) => {
       );
   }
 
-  const fontSize = getFontSize(req);
-  const theme = getTheme(req);
-  const key = cacheKey(md, fontSize, theme);
+  const key = cacheKey(opts);
 
   const cached = cacheGet(key);
   if (cached) {

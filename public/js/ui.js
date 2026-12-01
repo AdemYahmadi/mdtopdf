@@ -4,13 +4,7 @@ const themeMenu = document.getElementById("themeMenu");
 const themeCurrent = document.getElementById("themeCurrent");
 const themeOptions = Array.from(themeMenu.querySelectorAll(".theme-option"));
 
-const THEME_NAMES = [
-  "light",
-  "github",
-  "github-dark",
-  "one-dark",
-  "tokyo-night",
-];
+const THEME_NAMES = themeOptions.map((o) => o.dataset.theme);
 let theme = localStorage.getItem("mdtopdf-theme");
 if (!THEME_NAMES.includes(theme)) theme = "light";
 

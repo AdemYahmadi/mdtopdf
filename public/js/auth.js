@@ -309,5 +309,6 @@ supabase.auth.onAuthStateChange((event, sess) => {
 supabase.auth.getSession().then(({ data }) => {
   session = data.session;
   sessionLoading = false;
+  relinkDraftDoc();
   renderAccountUI();
 });

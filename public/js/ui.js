@@ -126,20 +126,32 @@ confirmActionBtn.addEventListener("click", async () => {
 (function () {
   const g = document.getElementById("guide");
   const btn = document.getElementById("guideDismiss");
-  g.classList.add("show");
+  const helpBtn = document.getElementById("helpBtn");
+  function open() {
+    g.classList.remove("fade");
+    g.classList.add("show");
+    btn.focus();
+  }
   function close() {
+    if (!g.classList.contains("show") || g.classList.contains("fade")) return;
+    try {
+      localStorage.setItem("mdtopdf-guide-seen", "1");
+    } catch (_) {}
     g.classList.add("fade");
     setTimeout(() => g.classList.remove("show", "fade"), 250);
   }
+  let seen = false;
+  try {
+    seen = localStorage.getItem("mdtopdf-guide-seen") === "1";
+  } catch (_) {}
+  if (!seen) open();
+  helpBtn.addEventListener("click", open);
   btn.addEventListener("click", close);
   g.addEventListener("mousedown", (e) => {
     if (e.target === g) close();
   });
-  window.addEventListener("keydown", function onKey(e) {
-    if (e.key === "Escape") {
-      close();
-      window.removeEventListener("keydown", onKey);
-    }
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") close();
   });
 })();
 

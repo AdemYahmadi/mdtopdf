@@ -45,7 +45,19 @@ function clearPages() {
 let displaySeq = 0;
 let resizeTimer = null,
   lastWidth = 0,
-  lastRenderDpr = 0;
+  lastRenderDpr = 0,
+  renderedWidth = 0,
+  pageZoom = 1;
+
+// Scale the current page images to fit the pane while a fresh render is
+// pending, so pages track the pane width instead of being clipped.
+function setPageZoom(z) {
+  if (z === pageZoom) return;
+  const scrollTop = proof.scrollTop;
+  proof.style.setProperty("--page-zoom", String(z));
+  proof.scrollTop = scrollTop * (z / pageZoom);
+  pageZoom = z;
+}
 
 async function displayPdf(blob) {
   const seq = ++displaySeq;
@@ -125,6 +137,9 @@ async function displayPdf(blob) {
   const scrollTop = proof.scrollTop;
   clearPages();
   shownBlob = blob;
+  renderedWidth = containerWidth;
+  pageZoom = proof.clientWidth / containerWidth;
+  proof.style.setProperty("--page-zoom", String(pageZoom));
   proof.insertBefore(fragment, emptyMsg);
   proof.scrollTop = scrollTop;
 }
@@ -133,6 +148,13 @@ function onViewChange() {
   if (!shownBlob || proof.hidden) return;
   const w = proof.clientWidth;
   if (!w) return;
+  if (renderedWidth) setPageZoom(w / renderedWidth);
+  if (document.body.classList.contains("resizing")) {
+    // Re-render once when the drag ends, not mid-drag.
+    clearTimeout(resizeTimer);
+    lastWidth = 0;
+    return;
+  }
   const d = window.devicePixelRatio || 1;
   if (w === lastWidth && d === lastRenderDpr) return;
   lastWidth = w;

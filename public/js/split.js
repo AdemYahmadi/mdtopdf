@@ -22,7 +22,6 @@ splitter.addEventListener("pointerdown", (e) => {
   splitter.setPointerCapture(e.pointerId);
   document.body.classList.add("resizing");
 });
-// Apply at most one layout per frame; moves arrive faster than that.
 let dragX = null,
   dragFrame = 0;
 function applyDrag() {

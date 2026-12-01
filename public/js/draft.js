@@ -1,6 +1,3 @@
-// Keeps the editor content in localStorage so a reload or closed tab doesn't
-// lose work. Restores before the first preview render (ui.js).
-
 const DRAFT_KEY = "mdtopdf-draft";
 
 function readDraft() {
@@ -16,7 +13,6 @@ let draftTimer = null;
 function saveDraft() {
   clearTimeout(draftTimer);
   draftTimer = null;
-  // Until the session is known, keep the restored document link as-is.
   const link =
     sessionLoading && restoredDraft && !currentDocId
       ? restoredDraft
@@ -57,8 +53,6 @@ if (restoredDraft) {
   filename.value = restoredDraft.filename || "";
 }
 
-// Called once the session is known: reattach the restored draft to its cloud
-// document, but only for the same signed-in user.
 function relinkDraftDoc() {
   const d = restoredDraft;
   if (!d || !d.docId || currentDocId) return;

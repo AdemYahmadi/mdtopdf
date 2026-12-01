@@ -49,8 +49,6 @@ let resizeTimer = null,
   renderedWidth = 0,
   pageZoom = 1;
 
-// Scale the current page images to fit the pane while a fresh render is
-// pending, so pages track the pane width instead of being clipped.
 function setPageZoom(z) {
   if (z === pageZoom) return;
   const scrollTop = proof.scrollTop;
@@ -150,7 +148,6 @@ function onViewChange() {
   if (!w) return;
   if (renderedWidth) setPageZoom(w / renderedWidth);
   if (document.body.classList.contains("resizing")) {
-    // Re-render once when the drag ends, not mid-drag.
     clearTimeout(resizeTimer);
     lastWidth = 0;
     return;

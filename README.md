@@ -39,8 +39,9 @@ mdtopdf notes.md
 ## Requirements
 
 - **Node.js** 16 or newer
+- **Python 3** (the `mdtopdf` command is a Python script)
 - A **Chromium-based browser**: Chrome, Brave, or Edge (macOS) · Chrome or Chromium (Linux)
-- No `pip` packages required
+- No `pip` packages required (standard library only)
 
 ## Installation
 
@@ -162,7 +163,8 @@ Diagrams follow the selected `--theme` (dark themes render dark diagrams).
 
 > [!NOTE]
 > Diagram rendering fetches the Mermaid library at build time, so it requires an
-> internet connection. Math, code highlighting, and everything else stay fully
+> internet connection. Without one, diagrams fall back to their source text with
+> a short notice. Math, code highlighting, and everything else stay fully
 > offline.
 
 ## Text size

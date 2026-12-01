@@ -4,8 +4,8 @@ import {
   renderMarkdownToHtml,
   renderPreviewHtml,
   setAssetLoader,
-  THEMES,
-  DEFAULT_THEME,
+  parseRequestOptions,
+  cacheKeyInput,
 } from "../mdtohtml.js";
 import { katexCss, hljsCss } from "./assets.generated.js";
 
@@ -24,37 +24,17 @@ function text(body, status = 200) {
 }
 
 async function readBody(request) {
-  const raw = await request.text();
-  if (raw.length > MAX_BODY) throw new RangeError("Request body too large.");
+  const buf = await request.arrayBuffer();
+  if (buf.byteLength > MAX_BODY) throw new RangeError("Request body too large.");
+  const raw = new TextDecoder().decode(buf);
   const type = request.headers.get("Content-Type") || "";
   if (type.startsWith("text/markdown")) return raw;
   if (type.startsWith("application/json")) return raw ? JSON.parse(raw) : {};
   return {};
 }
 
-function getMarkdown(body) {
-  if (typeof body === "string") return body;
-  if (body && typeof body.markdown === "string") return body.markdown;
-  return "";
-}
-
-function getFontSize(body) {
-  const n = body && Number(body.fontSize);
-  if (!n || Number.isNaN(n)) return undefined;
-  return Math.min(28, Math.max(8, Math.round(n)));
-}
-
-function getTheme(body) {
-  const t = body && body.theme;
-  return t && Object.prototype.hasOwnProperty.call(THEMES, t)
-    ? t
-    : DEFAULT_THEME;
-}
-
-async function cacheKey(md, fontSize, theme) {
-  const data = new TextEncoder().encode(
-    (fontSize || "") + "\n" + (theme || "") + "\n" + md,
-  );
+async function cacheKey(opts) {
+  const data = new TextEncoder().encode(cacheKeyInput(opts));
   const hash = await crypto.subtle.digest("SHA-1", data);
   const hex = [...new Uint8Array(hash)]
     .map((b) => b.toString(16).padStart(2, "0"))
@@ -75,11 +55,10 @@ function pdfResponse(pdf) {
 
 async function handlePreview(request) {
   try {
-    const body = await readBody(request);
-    const html = renderPreviewHtml(getMarkdown(body), {
-      fontSize: getFontSize(body),
-      theme: getTheme(body),
-    });
+    const { markdown, fontSize, theme } = parseRequestOptions(
+      await readBody(request),
+    );
+    const html = renderPreviewHtml(markdown, { fontSize, theme });
     return new Response(html, {
       headers: { "Content-Type": "text/html; charset=utf-8" },
     });
@@ -95,12 +74,11 @@ async function handleConvert(request, env, ctx) {
   } catch (err) {
     return text("Conversion failed: " + err.message, 400);
   }
-  const md = getMarkdown(body);
+  const opts = parseRequestOptions(body);
+  const { markdown: md, fontSize, theme } = opts;
   if (!md.trim()) return text("No markdown provided.", 400);
 
-  const fontSize = getFontSize(body);
-  const theme = getTheme(body);
-  const key = await cacheKey(md, fontSize, theme);
+  const key = await cacheKey(opts);
   const cache = caches.default;
 
   const cached = await cache.match(key);

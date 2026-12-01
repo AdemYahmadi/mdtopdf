@@ -28,7 +28,7 @@ def find_chrome():
             return found
     return None
 
-def convert(input_file, output_file, theme=None):
+def convert(input_file, output_file, theme=None, size=None):
 
     tmp_html = tempfile.NamedTemporaryFile(suffix='.html', delete=False)
     tmp_html.close()
@@ -36,8 +36,13 @@ def convert(input_file, output_file, theme=None):
     try:
         cmd = ['node', RENDER_JS, os.path.abspath(input_file), tmp_html.name]
         if theme:
-            cmd.append(theme)
-        subprocess.run(cmd, check=True, capture_output=True)
+            cmd += ['--theme', theme]
+        if size is not None:
+            cmd += ['--size', str(size)]
+        result = subprocess.run(cmd, capture_output=True, text=True)
+        if result.returncode != 0:
+            print(f"Error: {result.stderr.strip() or 'rendering failed'}", file=sys.stderr)
+            sys.exit(1)
 
         chrome = find_chrome()
         if not chrome:
@@ -71,7 +76,6 @@ def convert(input_file, output_file, theme=None):
     print(f"✓ {output_file}")
 
 def main():
-    themes = ['light', 'github', 'github-dark', 'one-dark', 'tokyo-night']
     parser = argparse.ArgumentParser(
         prog='mdtopdf',
         description='Convert markdown to PDF (with LaTeX math and code highlighting)'
@@ -79,8 +83,12 @@ def main():
     parser.add_argument('input', help='input .md file')
     parser.add_argument('-o', '--output', help='output .pdf file (default: same name as input)')
     parser.add_argument(
-        '-t', '--theme', choices=themes, default='light', metavar='NAME',
-        help='code highlighting theme: ' + ', '.join(themes) + ' (default: light)'
+        '-t', '--theme', default='light', metavar='NAME',
+        help='code highlighting theme (default: light); an unknown name lists the available themes'
+    )
+    parser.add_argument(
+        '-s', '--size', type=int, metavar='PX',
+        help='base text size in px, 8-28 (default: 13)'
     )
     args = parser.parse_args()
 
@@ -89,7 +97,7 @@ def main():
         sys.exit(1)
 
     output = args.output or os.path.splitext(args.input)[0] + '.pdf'
-    convert(args.input, output, args.theme)
+    convert(args.input, output, args.theme, args.size)
 
 if __name__ == '__main__':
     main()

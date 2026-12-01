@@ -1,8 +1,0 @@
-services:
-  - type: web
-    name: mdtopdf
-    runtime: docker
-    plan: free
-    dockerfilePath: ./Dockerfile
-    healthCheckPath: /healthz
-    autoDeploy: true

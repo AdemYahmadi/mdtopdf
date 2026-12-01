@@ -82,6 +82,7 @@ function setCloudState(state) {
   cloudState = state;
   cloudBtn.className = "cloud-btn " + state;
   syncCloudBtnDisabled();
+  saveDraftSoon();
   cloudBtnLabel.textContent =
     state === "saving"
       ? "Saving…"

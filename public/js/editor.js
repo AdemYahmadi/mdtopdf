@@ -133,4 +133,5 @@ editor.addEventListener("input", () => {
   renderHighlight();
   schedulePreview();
   refreshCloudState();
+  saveDraftSoon();
 });

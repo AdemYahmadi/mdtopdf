@@ -33,9 +33,11 @@ function convert() {
   return promise;
 }
 
-let shownBlob = null;
+let shownBlob = null,
+  shownPageCount = 0;
 function clearPages() {
   shownBlob = null;
+  shownPageCount = 0;
   proof.querySelectorAll(".page img").forEach((img) => {
     if (img.src.startsWith("blob:")) URL.revokeObjectURL(img.src);
   });
@@ -72,6 +74,7 @@ async function displayPdf(blob) {
 
   const buf = await blob.arrayBuffer();
   const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+  const pageCount = pdf.numPages;
   const fragment = document.createDocumentFragment();
   const urls = [];
 
@@ -135,6 +138,7 @@ async function displayPdf(blob) {
   const scrollTop = proof.scrollTop;
   clearPages();
   shownBlob = blob;
+  shownPageCount = pageCount;
   renderedWidth = containerWidth;
   pageZoom = proof.clientWidth / containerWidth;
   proof.style.setProperty("--page-zoom", String(pageZoom));
@@ -200,6 +204,7 @@ async function renderPdf() {
     showEmpty(null);
     await displayPdf(blob);
     setStatus("Ready");
+    updateDocInfo();
   } catch (err) {
     console.error(err);
     renderedKey = null;
@@ -222,7 +227,7 @@ async function renderPdf() {
 }
 
 function outName() {
-  let n = (filename.value || "document")
+  let n = (filename.value || suggestedName() || "document")
     .trim()
     .replace(/[\/\\:*?"<>|]+/g, "")
     .replace(/\.pdf$/i, "");

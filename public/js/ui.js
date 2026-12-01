@@ -3,6 +3,7 @@ const themeTrigger = document.getElementById("themeTrigger");
 const themeMenu = document.getElementById("themeMenu");
 const themeCurrent = document.getElementById("themeCurrent");
 const themeOptions = Array.from(themeMenu.querySelectorAll(".theme-option"));
+document.body.appendChild(themeMenu);
 
 const THEME_NAMES = themeOptions.map((o) => o.dataset.theme);
 let theme = localStorage.getItem("mdtopdf-theme");
@@ -45,7 +46,8 @@ themeOptions.forEach((o) => {
   });
 });
 document.addEventListener("click", (e) => {
-  if (!themePicker.contains(e.target)) closeThemeMenu();
+  if (!themePicker.contains(e.target) && !themeMenu.contains(e.target))
+    closeThemeMenu();
 });
 window.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !themeMenu.hidden) closeThemeMenu();
@@ -194,3 +196,29 @@ docsNavBtn.addEventListener("click", () => {
 applySize();
 renderHighlight();
 setViewMode(viewMode);
+
+const appearanceBtn = document.getElementById("appearanceBtn");
+const darkQuery = matchMedia("(prefers-color-scheme: dark)");
+
+function isDark() {
+  const forced = document.documentElement.dataset.appearance;
+  return forced ? forced === "dark" : darkQuery.matches;
+}
+function reflectAppearance() {
+  const dark = isDark();
+  appearanceBtn.querySelector(".icon-moon").toggleAttribute("hidden", dark);
+  appearanceBtn.querySelector(".icon-sun").toggleAttribute("hidden", !dark);
+  const label = dark ? "Switch to light mode" : "Switch to dark mode";
+  appearanceBtn.title = label;
+  appearanceBtn.setAttribute("aria-label", label);
+}
+appearanceBtn.addEventListener("click", () => {
+  const next = isDark() ? "light" : "dark";
+  document.documentElement.dataset.appearance = next;
+  try {
+    localStorage.setItem("mdtopdf-appearance", next);
+  } catch (_) {}
+  reflectAppearance();
+});
+darkQuery.addEventListener("change", reflectAppearance);
+reflectAppearance();

@@ -1383,7 +1383,7 @@ body.resizing iframe {
 }
 .auth-label {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -2229,6 +2229,86 @@ body.resizing iframe {
   }
   .documents-col-size {
     display: none;
+  }
+}
+.signin-link,
+.status {
+  white-space: nowrap;
+}
+header .icon-btn,
+.wordmark {
+  flex: none;
+}
+@media (max-width: 480px) {
+  header {
+    padding: 0 10px;
+  }
+  .toolbar {
+    gap: 4px;
+  }
+  .toolbar .head-divider {
+    margin: 0 4px;
+  }
+  .status {
+    font-size: 0;
+    gap: 0;
+  }
+  .header-icons a.icon-btn {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  .toolbar .head-divider {
+    display: none;
+  }
+}
+@media (pointer: coarse) {
+  header .icon-btn,
+  #download {
+    width: 36px;
+    height: 36px;
+  }
+  .stepper button {
+    width: 32px;
+    height: 32px;
+  }
+  .cloud-btn,
+  .theme-trigger {
+    min-width: 32px;
+    justify-content: center;
+  }
+  .view-toggle-btn {
+    padding: 0 4px;
+  }
+  .auth-link,
+  .auth-toggle {
+    padding: 8px 0;
+  }
+  .auth-card-close {
+    width: 36px;
+    height: 36px;
+  }
+  .signin-link,
+  .documents-empty-btn {
+    min-height: 36px;
+  }
+  .splitter {
+    margin: 0 -12px;
+  }
+  .splitter::before {
+    left: 11px;
+    opacity: 1;
+    background: var(--line);
+  }
+  .splitter::after {
+    left: 9px;
+    opacity: 1;
+  }
+  .editor textarea,
+  .editor pre,
+  input,
+  textarea {
+    font-size: 16px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

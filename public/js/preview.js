@@ -24,7 +24,7 @@ let viewMode = localStorage.getItem("mdtopdf-view");
 if (!VIEW_MODES.includes(viewMode)) viewMode = "continuous";
 
 const CONTINUOUS_STYLE = `<style>
-    body { padding: 40px 4px; }
+    body { padding: 40px clamp(14px, 5vw, 28px); }
     .markdown-body { max-width: 760px; margin: 0 auto; }
     .markdown-body .katex-display { overflow-x: auto; overflow-y: hidden; }
     .markdown-body pre { overflow-x: auto; }

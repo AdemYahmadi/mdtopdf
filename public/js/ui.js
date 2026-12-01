@@ -140,7 +140,7 @@ confirmActionBtn.addEventListener("click", async () => {
   try {
     seen = localStorage.getItem("mdtopdf-guide-seen") === "1";
   } catch (_) {}
-  if (!seen) open();
+  if (!seen && matchMedia("(pointer: fine)").matches) open();
   helpBtn.addEventListener("click", open);
   btn.addEventListener("click", close);
   g.addEventListener("mousedown", (e) => {

@@ -32,9 +32,10 @@ function importGraph() {
   for (const dir of SOURCE_DIRS) {
     for (const file of listModules(path.join(ROOT, dir))) {
       const source = fs.readFileSync(file, "utf8");
-      const deps = [...source.matchAll(IMPORT)].map((m) =>
-        resolveImport(file, m[1] || m[2]),
-      );
+      const deps = [...source.matchAll(IMPORT)]
+        .map((m) => m[1] || m[2])
+        .filter((spec) => !spec.endsWith(".generated.js"))
+        .map((spec) => resolveImport(file, spec));
       graph.set(file, deps);
     }
   }

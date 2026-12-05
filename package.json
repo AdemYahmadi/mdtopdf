@@ -5,7 +5,7 @@
   "main": "mdtohtml.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test test/"
+    "test": "node --test 'test/**/*.test.{js,mjs}'"
   },
   "keywords": [],
   "author": "",

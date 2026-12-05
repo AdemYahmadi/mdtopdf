@@ -635,6 +635,17 @@ body.resizing iframe {
 .pane-head > * {
   flex: none;
 }
+.pane-head > .toolbar-cloud-group {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.toolbar-cloud-group > * {
+  flex: none;
+}
+.toolbar-cloud-group > .doc-title-label {
+  flex: 0 1 auto;
+  min-width: 48px;
+}
 .pane {
   container-type: inline-size;
 }

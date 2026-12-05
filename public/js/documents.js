@@ -108,6 +108,15 @@ function hasUnsavedWork() {
   );
 }
 
+window.addEventListener("beforeunload", (e) => {
+  if (
+    cloudState === "dirty" ||
+    cloudState === "error" ||
+    cloudState === "saving"
+  )
+    e.preventDefault();
+});
+
 cloudBtn.addEventListener("click", () => {
   if (cloudState === "saving") return;
   if (!session) {

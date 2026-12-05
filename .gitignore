@@ -10,3 +10,7 @@ npm-debug.log
 worker/assets.generated.js
 .wrangler/
 .dev.vars
+
+# Playwright
+/test-results/
+/playwright-report/

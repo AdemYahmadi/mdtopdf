@@ -5,7 +5,8 @@
   "main": "mdtohtml.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test 'test/**/*.test.{js,mjs}'"
+    "test": "node --test 'test/**/*.test.{js,mjs}'",
+    "test:e2e": "playwright test"
   },
   "keywords": [],
   "author": "",
@@ -22,6 +23,9 @@
     "xss": "^1.0.17"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@supabase/supabase-js": "^2.120.0",
+    "pdfjs-dist": "^4.4.168",
     "wrangler": "^4.152.0"
   }
 }

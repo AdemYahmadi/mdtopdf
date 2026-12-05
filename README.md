@@ -189,3 +189,26 @@ npm start
 ```
 
 Then open <http://localhost:3000>
+
+## Development
+
+```bash
+npm test            # unit and CLI tests (node:test)
+npm run test:e2e    # browser smoke tests (Playwright)
+```
+
+Before the first E2E run, download Playwright's Chromium once:
+
+```bash
+npx playwright install chromium
+```
+
+The E2E suite starts `node server.js` on port 4319 and uses Playwright's
+Chromium both as the test browser and as the PDF renderer, so no local Chrome
+is needed. It runs offline: pdf.js and supabase-js are served from
+`node_modules`, and Supabase auth and the `drafts` table are replaced by an
+in-memory fake (`e2e/support/fake-supabase.js`). Any other external request
+fails the test.
+
+The Python CLI tests need `python3`; its full PDF conversion test is skipped
+when the CLI cannot find a Chrome installation.

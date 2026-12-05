@@ -38,7 +38,7 @@ mdtopdf notes.md
 
 ## Requirements
 
-- **Node.js** 16 or newer
+- **Node.js** 20 or newer
 - **Python 3** (the `mdtopdf` command is a Python script)
 - A **Chromium-based browser**: Chrome, Brave, or Edge (macOS) · Chrome or Chromium (Linux)
 - No `pip` packages required (standard library only)
@@ -194,6 +194,8 @@ npm start
 Then open <http://localhost:3000>
 
 ## Development
+
+The test suites need Node.js 22 or newer.
 
 ```bash
 npm test            # unit and CLI tests (node:test)

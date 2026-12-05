@@ -222,6 +222,25 @@ test("keeps the link to the saved document after a reload", async ({
   ]);
 });
 
+test("an opened document stays saved after a reload without edits", async ({
+  page,
+  supabase,
+}) => {
+  supabase.seedDraft({ title: "Stable", content: "unchanged body" });
+  await openApp(page);
+  await signIn(page);
+  await openDocumentsPage(page);
+  await rows(page).filter({ hasText: "Stable" }).click();
+  await expect(page.locator("#cloudBtnLabel")).toHaveText("Saved to Documents");
+
+  await page.reload();
+  await expect(page.locator("#accountControl")).toBeVisible();
+
+  await expect(page.locator("#docTitleName")).toHaveText("Stable");
+  await expect(page.locator("#cloudBtnLabel")).toHaveText("Saved to Documents");
+  await expect(page.locator("#cloudBtn")).toBeDisabled();
+});
+
 test("warns before leaving with unsynced changes", async ({ page, supabase }) => {
   supabase.seedDraft({ title: "Doc", content: "saved" });
   await openApp(page);

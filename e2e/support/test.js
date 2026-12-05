@@ -25,8 +25,11 @@ const test = base.test.extend({
   page: async ({ context, page, supabase }, use) => {
     const blocked = await serveCdnLocally(context);
     await supabase.install(context);
+    const pageErrors = [];
+    page.on("pageerror", (err) => pageErrors.push(err.message));
     await use(page);
     base.expect(blocked, "unexpected external requests").toEqual([]);
+    base.expect(pageErrors, "uncaught errors in the page").toEqual([]);
   },
 });
 

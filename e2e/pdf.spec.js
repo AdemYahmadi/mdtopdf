@@ -77,6 +77,42 @@ test("uses the typed filename and current content for the download", async ({
   expect(pdf.text).not.toContain(compact("Maximum Likelihood"));
 });
 
+test("download reuses the PDF the pages view rendered", async ({ page }) => {
+  await openApp(page);
+  await page.locator("#viewPages").click();
+  await expect(page.locator("#proof .page img.loaded").first()).toBeVisible(PDF_READY);
+
+  let conversions = 0;
+  page.on("request", (r) => {
+    if (r.url().endsWith("/api/convert")) conversions++;
+  });
+  const [download] = await Promise.all([
+    page.waitForEvent("download", PDF_READY),
+    page.locator("#download").click(),
+  ]);
+
+  expect(conversions).toBe(0);
+  expect((await readPdf(await download.path())).text).toContain(
+    compact("Maximum Likelihood"),
+  );
+});
+
+test("download after an edit uses the edited content", async ({ page }) => {
+  await openApp(page);
+  await page.locator("#viewPages").click();
+  await expect(page.locator("#proof .page img.loaded").first()).toBeVisible(PDF_READY);
+
+  await setMarkdown(page, "# Edited\n\nFresh content.");
+  const [download] = await Promise.all([
+    page.waitForEvent("download", PDF_READY),
+    page.locator("#download").click(),
+  ]);
+
+  const pdf = await readPdf(await download.path());
+  expect(pdf.text).toContain(compact("Fresh content."));
+  expect(pdf.text).not.toContain(compact("Maximum Likelihood"));
+});
+
 test("refuses to download an empty document", async ({ page }) => {
   await openApp(page);
   await setMarkdown(page, "   ");

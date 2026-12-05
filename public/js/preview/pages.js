@@ -1,37 +1,14 @@
-let inflightConvert = null;
-let convertSeq = 0,
-  lastBlobSeq = 0;
-function convert() {
-  const key = keyOf();
-  if (inflightConvert && inflightConvert.key === key)
-    return inflightConvert.promise;
-  const seq = ++convertSeq;
-  const promise = (async () => {
-    const res = await fetch("/api/convert", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ markdown: editor.value, fontSize, theme }),
-    });
-    if (!res.ok) throw await responseError(res);
-    return res.blob();
-  })();
-  const entry = { key, promise };
-  inflightConvert = entry;
-  promise.then(
-    (blob) => {
-      if (inflightConvert === entry) inflightConvert = null;
-      if (seq > lastBlobSeq) {
-        lastBlobSeq = seq;
-        lastBlob = blob;
-        lastBlobKey = key;
-      }
-    },
-    () => {
-      if (inflightConvert === entry) inflightConvert = null;
-    },
-  );
-  return promise;
-}
+import { editor } from "../editor/editor.js";
+import { updateDocInfo } from "../editor/doc-stats.js";
+import { setEmptyState } from "../shared/empty-state.js";
+import { convertToPdf, pdfKey } from "./pdf-source.js";
+import { describeFailure } from "./render-api.js";
+
+const proof = document.getElementById("proof");
+const emptyMsg = document.getElementById("empty");
+
+let renderedKey = null;
+let converted = false;
 
 let shownBlob = null,
   shownPageCount = 0;
@@ -146,7 +123,8 @@ async function displayPdf(blob) {
   proof.scrollTop = scrollTop;
 }
 
-function onViewChange() {
+/** Re-fits or re-rasterizes the pages after the pane or pixel ratio changed. */
+export function onViewChange() {
   if (!shownBlob || proof.hidden) return;
   const w = proof.clientWidth;
   if (!w) return;
@@ -166,115 +144,56 @@ function onViewChange() {
     250,
   );
 }
-window.addEventListener("resize", onViewChange);
-(function watchDpr() {
-  const mq = matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
-  mq.addEventListener("change", function once() {
-    mq.removeEventListener("change", once);
-    onViewChange();
-    watchDpr();
-  });
-})();
 
-async function renderPdf() {
-  if (!editor.value.trim()) {
+/** Page count of the PDF on screen if it is for the current content, else 0. */
+export function currentPageCount() {
+  return renderedKey === pdfKey() ? shownPageCount : 0;
+}
+
+export const pagesView = {
+  isEmpty: () => !editor.value.trim(),
+  showEmpty() {
     displaySeq++;
     renderedKey = null;
     clearPages();
-    showEmpty("Empty document — start typing");
-    setStatus("Ready");
-    return;
-  }
-  if (keyOf() === renderedKey) {
-    setStatus("Ready");
-    return;
-  }
-  if (busy) {
-    again = true;
-    return;
-  }
-  busy = true;
-  const key = keyOf();
-  let converted = false;
-  setStatus("Rendering…", "busy");
-  try {
-    const blob = await convert();
+    setEmptyState(emptyMsg, "Empty document — start typing");
+  },
+  currentKey: pdfKey,
+  isCurrent: () => pdfKey() === renderedKey,
+  async render(key) {
+    converted = false;
+    const blob = await convertToPdf();
     converted = true;
     renderedKey = key;
-    showEmpty(null);
+    setEmptyState(emptyMsg, null);
     await displayPdf(blob);
-    setStatus("Ready");
     updateDocInfo();
-  } catch (err) {
-    console.error(err);
+  },
+  forget() {
     renderedKey = null;
-    if (key !== keyOf()) return;
+  },
+  showError(err) {
     displaySeq++;
     clearPages();
-    showEmpty(
+    setEmptyState(
+      emptyMsg,
       converted
         ? describeFailure("Couldn't display PDF preview", err)
         : describeFailure("Couldn't generate PDF preview", err),
     );
-    setStatus("Conversion failed", "error");
-  } finally {
-    busy = false;
-    if (again || key !== keyOf()) {
-      again = false;
-      renderPreview();
-    }
-  }
-}
+  },
+};
 
-function outName() {
-  let n = (filename.value || suggestedName() || "document")
-    .trim()
-    .replace(/[\/\\:*?"<>|]+/g, "")
-    .replace(/\.pdf$/i, "");
-  return (n || "document") + ".pdf";
+export function initPages() {
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.worker.min.mjs";
+  window.addEventListener("resize", onViewChange);
+  (function watchDpr() {
+    const mq = matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+    mq.addEventListener("change", function once() {
+      mq.removeEventListener("change", once);
+      onViewChange();
+      watchDpr();
+    });
+  })();
 }
-function save(blob) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = outName();
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 0);
-}
-async function download() {
-  if (!editor.value.trim()) {
-    flashStatus("Nothing to download");
-    return;
-  }
-  if (downloadBtn.disabled) return;
-  downloadBtn.disabled = true;
-  const needsConvert = !lastBlob || lastBlobKey !== keyOf();
-  if (needsConvert) downloadBtn.classList.add("loading");
-  try {
-    let blob = lastBlob;
-    if (needsConvert) {
-      setStatus("Preparing PDF…", "busy");
-      blob = await convert();
-    }
-    save(blob);
-    flashStatus("Saved " + outName());
-    downloadBtn.classList.remove("loading");
-    downloadBtn.classList.add("success");
-    setTimeout(() => downloadBtn.classList.remove("success"), 1100);
-  } catch (err) {
-    setStatus("Conversion failed", "error");
-    console.error(err);
-  } finally {
-    downloadBtn.disabled = false;
-    downloadBtn.classList.remove("loading");
-  }
-}
-downloadBtn.addEventListener("click", download);
-window.addEventListener("keydown", (e) => {
-  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
-    e.preventDefault();
-    download();
-  }
-});

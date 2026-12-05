@@ -11,6 +11,10 @@ worker/assets.generated.js
 .wrangler/
 .dev.vars
 
-# Playwright
+# Tests (kept local, not published)
+/test/
+/e2e/
+/playwright.config.js
+/.github/
 /test-results/
 /playwright-report/

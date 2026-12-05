@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 "use strict";
 
-// Workers have no project filesystem, so bake the CSS that mdtohtml.js
-// normally reads from node_modules into a module the Worker can import.
+// Workers have no project filesystem, so bake the CSS that the Node asset
+// loader reads from node_modules into a module the Worker can import.
 
 const fs = require("fs");
 const path = require("path");
-const { nodeAssetLoader, THEMES } = require("../mdtohtml");
+const { nodeAssetLoader } = require("../src/node/assets");
+const { THEMES } = require("../src/core");
 
 const hljs = {};
 for (const t of Object.values(THEMES)) hljs[t.file] = nodeAssetLoader.hljsCss(t.file);

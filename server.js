@@ -11,6 +11,7 @@ const {
   renderPreviewHtml,
   parseRequestOptions,
   cacheKeyInput,
+  needsScriptWait,
 } = require("./mdtohtml");
 
 const app = express();
@@ -157,7 +158,7 @@ app.post("/api/convert", async (req, res) => {
   try {
     const html = renderMarkdownToHtml(md, { fontSize, theme });
     fs.writeFileSync(htmlPath, html, "utf8");
-    await printToPdf(htmlPath, pdfPath, html.includes('class="mermaid"'));
+    await printToPdf(htmlPath, pdfPath, needsScriptWait(html));
 
     const pdf = fs.readFileSync(pdfPath);
     cacheSet(key, pdf);

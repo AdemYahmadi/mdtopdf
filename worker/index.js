@@ -6,7 +6,8 @@ import {
   setAssetLoader,
   parseRequestOptions,
   cacheKeyInput,
-} from "../mdtohtml.js";
+  needsScriptWait,
+} from "../src/core/index.js";
 import { katexCss, hljsCss } from "./assets.generated.js";
 
 setAssetLoader({
@@ -90,7 +91,7 @@ async function handleConvert(request, env, ctx) {
       puppeteer,
       env.BROWSER,
       html,
-      html.includes('class="mermaid"'),
+      needsScriptWait(html),
     );
     const res = pdfResponse(pdf);
     ctx.waitUntil(cache.put(key, res.clone()));

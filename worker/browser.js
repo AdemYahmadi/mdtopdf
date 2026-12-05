@@ -1,3 +1,5 @@
+import { MERMAID_DONE_FLAG } from "../src/core/mermaid.js";
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function connectIdle(puppeteer, binding) {
@@ -51,7 +53,9 @@ export async function printToPdf(
     await page.setContent(html, { waitUntil: "load" });
     if (needsWait) {
       await page
-        .waitForFunction("window.__mermaidDone === true", { timeout: 10000 })
+        .waitForFunction(`window.${MERMAID_DONE_FLAG} === true`, {
+          timeout: 10000,
+        })
         .catch(() => {});
     }
     return await page.pdf({ preferCSSPageSize: true });

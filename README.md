@@ -55,9 +55,12 @@ chmod +x mdtopdf
 
 # install the command globally
 sudo cp mdtopdf render.js mdtohtml.js /usr/local/bin/
-sudo rm -rf /usr/local/bin/node_modules
-sudo cp -r node_modules /usr/local/bin/node_modules
+sudo rm -rf /usr/local/bin/src /usr/local/bin/node_modules
+sudo cp -r src node_modules /usr/local/bin/
 ```
+
+The renderer lives in `src/`, so copy it along with the scripts; when
+updating an older install, run all of these commands again.
 
 After this, `mdtopdf` is available from anywhere in your terminal.
 

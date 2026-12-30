@@ -1,6 +1,6 @@
 import { editor } from "../editor/editor.js";
 import { filename } from "../editor/filename.js";
-import { SAMPLE } from "../editor/sample.js";
+import { SAMPLE, isSample } from "../editor/sample.js";
 import { getSession, isSessionLoading } from "../auth/session.js";
 import { readStored, writeStored, removeStored } from "../shared/storage.js";
 
@@ -29,7 +29,7 @@ export function saveDraft() {
     isSessionLoading() && restoredDraft && !doc.docId
       ? restoredDraft
       : { ...doc, userId: session ? session.user.id : null };
-  if (!link.docId && editor.value === SAMPLE && !filename.value) {
+  if (!link.docId && isSample(editor.value) && !filename.value) {
     removeStored(DRAFT_KEY);
     return;
   }
@@ -55,7 +55,9 @@ export function saveDraftSoon() {
 /** Puts the restored draft into the editor. */
 export function restoreLocalDraft() {
   if (!restoredDraft) return;
-  editor.value = restoredDraft.content;
+  const untouchedSample =
+    !restoredDraft.docId && isSample(restoredDraft.content);
+  editor.value = untouchedSample ? SAMPLE : restoredDraft.content;
   filename.value = restoredDraft.filename || "";
 }
 

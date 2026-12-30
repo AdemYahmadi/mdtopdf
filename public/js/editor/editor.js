@@ -19,7 +19,7 @@ const INDENT = "  ";
 const MODIFIER_KEYS = ["Shift", "Meta", "Control", "Alt"];
 let tabLeavesEditor = false;
 
-function replaceRange(start, end, text) {
+export function replaceRange(start, end, text) {
   editor.focus();
   editor.setSelectionRange(start, end);
   if (!document.execCommand("insertText", false, text)) {

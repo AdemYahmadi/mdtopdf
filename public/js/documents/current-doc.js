@@ -1,5 +1,5 @@
 import { editor } from "../editor/editor.js";
-import { SAMPLE } from "../editor/sample.js";
+import { isSample } from "../editor/sample.js";
 import { getSession, isSessionLoading } from "../auth/session.js";
 import { restoredDraft, saveDraftSoon } from "./local-draft.js";
 
@@ -82,7 +82,7 @@ export function hasUnsavedWork() {
     cloudState === "error" ||
     (cloudState === "unsaved" &&
       editor.value.trim() !== "" &&
-      editor.value !== SAMPLE)
+      !isSample(editor.value))
   );
 }
 

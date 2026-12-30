@@ -14,6 +14,7 @@ import { initDownload } from "./preview/download.js";
 import { initSplit } from "./layout/split.js";
 import { initFocusMode } from "./layout/focus-mode.js";
 import { initThemePicker } from "./layout/theme-picker.js";
+import { initInsertMenu } from "./layout/insert-menu.js";
 import { initSizeStepper } from "./layout/size-stepper.js";
 import { initGuide } from "./layout/guide.js";
 import { initAppearance } from "./layout/appearance.js";
@@ -85,6 +86,7 @@ initFocusMode({
   },
 });
 initThemePicker();
+initInsertMenu();
 initSizeStepper();
 initGuide();
 initNavigation({

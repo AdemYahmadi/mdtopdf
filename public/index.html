@@ -336,6 +336,104 @@
       </button>
     </div>
 
+    <div
+      class="theme-menu insert-menu"
+      id="insertMenu"
+      role="menu"
+      aria-labelledby="insertTrigger"
+      hidden
+    >
+      <div class="theme-menu-head" role="presentation">Insert</div>
+      <button
+        type="button"
+        class="theme-option"
+        role="menuitem"
+        tabindex="-1"
+        data-insert="inline-math"
+      >
+        <span class="insert-glyph" aria-hidden="true">$x$</span>Inline math
+      </button>
+      <button
+        type="button"
+        class="theme-option"
+        role="menuitem"
+        tabindex="-1"
+        data-insert="math-block"
+      >
+        <span class="insert-glyph" aria-hidden="true">$$</span>Math block
+      </button>
+      <div class="insert-separator" role="separator"></div>
+      <button
+        type="button"
+        class="theme-option"
+        role="menuitem"
+        tabindex="-1"
+        data-insert="flowchart"
+      >
+        <span class="insert-glyph" aria-hidden="true">A→B</span>Mermaid flowchart
+      </button>
+      <button
+        type="button"
+        class="theme-option"
+        role="menuitem"
+        tabindex="-1"
+        data-insert="sequence"
+      >
+        <span class="insert-glyph" aria-hidden="true">A⇄B</span>Mermaid sequence diagram
+      </button>
+      <div class="insert-separator" role="separator"></div>
+      <button
+        type="button"
+        class="theme-option"
+        role="menuitem"
+        tabindex="-1"
+        data-insert="code-block"
+      >
+        <span class="insert-glyph" aria-hidden="true">```</span>Code block
+      </button>
+      <button
+        type="button"
+        class="theme-option"
+        role="menuitem"
+        tabindex="-1"
+        data-insert="table"
+      >
+        <span class="insert-glyph" aria-hidden="true">
+          <svg
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.3"
+            stroke-linejoin="round"
+          >
+            <rect x="2" y="3" width="12" height="10" rx="1" />
+            <path d="M2 6.5h12M2 9.75h12M8 3v10" />
+          </svg> </span
+        >Table
+      </button>
+      <div class="insert-separator" role="separator"></div>
+      <a
+        class="theme-option"
+        role="menuitem"
+        tabindex="-1"
+        href="https://mermaid.js.org/intro/"
+        target="_blank"
+        rel="noopener"
+      >
+        Mermaid docs<span class="insert-external" aria-hidden="true">↗</span>
+      </a>
+      <a
+        class="theme-option"
+        role="menuitem"
+        tabindex="-1"
+        href="https://katex.org/docs/supported.html"
+        target="_blank"
+        rel="noopener"
+      >
+        KaTeX functions<span class="insert-external" aria-hidden="true">↗</span>
+      </a>
+    </div>
+
     <div class="modal-overlay" id="confirmOverlay">
       <div class="confirm-card">
         <div class="confirm-title" id="confirmTitle">Delete document?</div>
@@ -457,6 +555,40 @@
         <section class="pane source">
           <div class="pane-head">
             <span class="eyebrow">Source</span>
+            <div class="theme-picker insert-picker" id="insertPicker">
+              <button
+                type="button"
+                class="theme-trigger"
+                id="insertTrigger"
+                aria-label="Insert"
+                aria-haspopup="menu"
+                aria-expanded="false"
+                aria-controls="insertMenu"
+                title="Insert math, diagrams, code or tables"
+              >
+                <svg
+                  class="code-icon"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                >
+                  <path d="M8 3v10M3 8h10" />
+                </svg>
+                <span class="insert-label">Insert</span>
+                <svg
+                  class="chevron"
+                  viewBox="0 0 10 10"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.3"
+                  stroke-linecap="round"
+                >
+                  <path d="M2.5 4 5 6.5 7.5 4" />
+                </svg>
+              </button>
+            </div>
             <span class="spacer"></span>
             <div class="toolbar-cloud-group" id="toolbarCloudGroup">
               <button

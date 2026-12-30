@@ -1,7 +1,9 @@
+import { PREVIOUS_SAMPLE } from "./previous-sample.js";
+
 export const SAMPLE = `# Maximum Likelihood: Simple Linear Regression
 
-A short worked example — the same document exercises **math**, **code**, and
-**tables**, all describing one estimator.
+A short worked example — the same document exercises **math**, **code**,
+**diagrams**, and **tables**, all describing one estimator.
 
 ## The idea
 
@@ -20,6 +22,16 @@ sum of squared residuals — the MLE estimates coincide with ordinary least
 squares:
 
 $$\\hat\\beta_1 = \\frac{\\sum_i (x_i - \\bar x)(y_i - \\bar y)}{\\sum_i (x_i - \\bar x)^2}, \\qquad \\hat\\beta_0 = \\bar y - \\hat\\beta_1 \\bar x$$
+
+## The steps
+
+\`\`\`mermaid
+flowchart LR
+    A[Data] --> B[Likelihood]
+    B --> C[Take logs]
+    C --> D[Maximize]
+    D --> E([Estimates])
+\`\`\`
 
 ## The code
 
@@ -51,3 +63,7 @@ parameters $\\beta_0 = 2$, $\\beta_1 = 3$:
 > and $\\hat\\beta_1 \\to \\beta_1$. Prices in prose like $5 or $10 stay
 > literal — they are not mistaken for math.
 `;
+
+export function isSample(text) {
+  return text === SAMPLE || text === PREVIOUS_SAMPLE;
+}

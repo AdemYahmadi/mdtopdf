@@ -688,6 +688,12 @@ body.resizing iframe {
   .eyebrow {
     display: none;
   }
+  .insert-picker {
+    margin-left: 0;
+  }
+  .toolbar-cloud-group {
+    gap: 6px;
+  }
   .view-toggle-btn .view-label-long {
     display: none;
   }
@@ -939,6 +945,49 @@ body.resizing iframe {
   border: 1px solid var(--line);
   border-radius: 4px;
   padding: 1px 5px;
+}
+
+.insert-picker {
+  margin-left: 14px;
+}
+.insert-label {
+  font-weight: 500;
+  color: var(--ink);
+}
+@container (max-width: 620px) {
+  .insert-picker.compact .insert-label {
+    display: none;
+  }
+}
+.insert-menu {
+  width: 232px;
+  overflow-y: auto;
+}
+.insert-menu a {
+  text-decoration: none;
+}
+.insert-glyph {
+  flex: none;
+  width: 28px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-align: center;
+  color: var(--muted);
+}
+.insert-glyph svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+  margin: 0 auto;
+}
+.insert-external {
+  margin-left: auto;
+  color: var(--muted);
+}
+.insert-separator {
+  height: 1px;
+  margin: 5px 8px;
+  background: var(--line);
 }
 
 .app-body {
@@ -2283,6 +2332,9 @@ header .icon-btn,
   .theme-trigger {
     min-width: 32px;
     justify-content: center;
+  }
+  .insert-menu .theme-option {
+    min-height: 40px;
   }
   .view-toggle-btn {
     padding: 0 4px;
